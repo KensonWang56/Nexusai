@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusAI Agent Platform | 智能体协同研发平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+    <!-- Particle Background -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <div class="logo-icon">
+                <svg viewBox="0 0 40 40" fill="none">
+                    <circle cx="20" cy="20" r="18" stroke="url(#grad1)" stroke-width="2"/>
+                    <circle cx="20" cy="20" r="10" stroke="url(#grad1)" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="20" cy="20" r="4" fill="url(#grad1)"/>
+                    <defs>
+                        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#6366f1"/>
+                            <stop offset="100%" style="stop-color:#06b6d4"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            <span class="brand-text">NexusAI<span class="brand-dot">.</span></span>
+        </div>
+        <div class="nav-links">
+            <a href="#dashboard" class="nav-link active">控制台</a>
+            <a href="#agents" class="nav-link">智能体矩阵</a>
+            <a href="#workflows" class="nav-link">工作流引擎</a>
+            <a href="#analytics" class="nav-link">数据分析</a>
+            <a href="#architecture" class="nav-link">系统架构</a>
+        </div>
+        <div class="nav-actions">
+            <div class="token-badge">
+                <span class="pulse-dot"></span>
+                <span id="liveTokenCount">1,247,856,329</span> Tokens
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="dashboard">
+        <div class="hero-content">
+            <div class="hero-badge">Enterprise AI Agent Platform v3.2</div>
+            <h1 class="hero-title">
+                <span class="gradient-text">多智能体协同</span>研发平台
+                <br>
+                <span class="hero-sub">驱动企业级 AI 自动化工作流</span>
+            </h1>
+            <p class="hero-desc">
+                基于长链推理与多 Agent 协作架构，构建覆盖代码重构、安全审计、性能优化、
+                文档生成、测试编排的全链路 AI 研发辅助体系，已在 50+ 人研发团队深度落地。
+            </p>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="dailyTokens">12,847,632</div>
+                    <div class="stat-label">日均 Token 消耗</div>
+                    <div class="stat-trend up">+18.3% vs 上周</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">1,247,856,329</div>
+                    <div class="stat-label">累计 Token 消耗</div>
+                    <div class="stat-trend up">突破 12 亿</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">23</div>
+                    <div class="stat-label">活跃智能体</div>
+                    <div class="stat-trend stable">全链路覆盖</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">87.6%</div>
+                    <div class="stat-label">任务自动化率</div>
+                    <div class="stat-trend up">+5.2% 本月</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Token Consumption Dashboard -->
+    <section class="section" id="token-dashboard">
+        <div class="section-header">
+            <h2><span class="section-icon">&#9672;</span> Token 消耗实时监控</h2>
+            <div class="time-filter">
+                <button class="filter-btn active" data-range="7d">7天</button>
+                <button class="filter-btn" data-range="30d">30天</button>
+                <button class="filter-btn" data-range="90d">90天</button>
+            </div>
+        </div>
+        <div class="chart-grid">
+            <div class="chart-card large">
+                <div class="chart-header">
+                    <h3>Token 消耗趋势</h3>
+                    <span class="chart-badge">日维度</span>
+                </div>
+                <div id="tokenTrendChart" style="height: 320px;"></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>智能体 Token 分布</h3>
+                    <span class="chart-badge">占比</span>
+                </div>
+                <div id="agentDistChart" style="height: 320px;"></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>任务类型消耗</h3>
+                    <span class="chart-badge">TOP 8</span>
+                </div>
+                <div id="taskTypeChart" style="height: 320px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Agent Matrix -->
+    <section class="section" id="agents">
+        <div class="section-header">
+            <h2><span class="section-icon">&#9670;</span> 智能体矩阵</h2>
+            <p class="section-desc">23 个专业智能体协同工作，覆盖研发全生命周期</p>
+        </div>
+        <div class="agent-grid">
+            <!-- Agent Cards -->
+            <div class="agent-card" data-agent="architect">
+                <div class="agent-icon">
+                    <svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" fill="none" stroke-width="2"/><line x1="8" y1="20" x2="40" y2="20" stroke="currentColor" stroke-width="1.5"/><line x1="24" y1="20" x2="24" y2="40" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="14" r="2" fill="currentColor"/><circle cx="24" cy="14" r="2" fill="currentColor"/></svg>
+                </div>
+                <h3>Architect Agent</h3>
+                <p>架构设计与决策智能体</p>
+                <div class="agent-meta">
+                    <span class="agent-stat">日均 1.8M tokens</span>
+                    <span class="agent-status online">运行中</span>
+                </div>
+                <div class="agent-capabilities">
+                    <span class="cap-tag">系统设计</span>
+                    <span class="cap-tag">技术选型</span>
+                    <span class="cap-tag">架构评审</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="refactor">
+                <div class="agent-icon">
+                    <svg viewBox="0 0 48 48"><path d="M12 8h24v32H12z" stroke="currentColor" fill="none" stroke-width="2"/><path d="M18 16h12M18 22h12M18 28h8" stroke="currentColor" stroke-width="1.5"/><path d="M32 28l6 8M38 28l-6 8" stroke="currentColor" stroke-width="2"/></svg>
+                </div>
+                <h3>Refactor Agent</h3>
+                <p>代码重构与技术债治理</p>
+                <div class="agent-meta">
+                    <span class="agent-stat">日均 2.4M tokens</span>
+                    <span class="agent-status online">运行中</span>
+                </div>
+                <div class="agent-capabilities">
+                    <span class="cap-tag">代码重构</span>
+                    <span class="cap-tag">模式识别</span>
+                    <span class="cap-tag">PR 生成</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="security">
+                <div class="agent-icon">
+                    <svg viewBox="0 0 48 48"><path d="M24 6L8 14v12c0 11 16 18 16 18s16-7 16-18V14L24 6z" stroke="currentColor" fill="none" stroke-width="2"/><path d="M18 24l4 4 8-8" stroke="currentColor" stroke-width="2"/></svg>
+                </div>
+                <h3>Security Agent</h3>
+                <p>安全审计与漏洞扫描</p>
+                <div class="agent-meta">
+                    <span class="agent-stat">日均 1.5M tokens</span>
+                    <span class="agent-status online">运行中</span>
+                </div>
+                <div class="agent-capabilities">
+                    <span class="cap-tag">漏洞扫描</span>
+                    <span class="cap-tag">合规检查</span>
+                    <span class="cap-tag">威胁建模</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="test">
+                <div class="agent-icon">
+                    <svg viewBox="0 0 48 48"><rect x="14" y="6" width="20" height="36" rx="3" stroke="currentColor" fill="none" stroke-width="2"/><path d="M14 12h20" stroke="currentColor" stroke-width="1.5"/><path d="M20 20l-2 4h12l-2-4" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M18 30l3 3 6-6" stroke="currentColor" stroke-width="2"/></svg>
+                </div>
+                <h3>Test Orchestrator</h3>
+                <p>测试编排与质量保障</p>
+                <div class="agent-meta">
+                    <span class="agent-stat">日均 2.1M tokens</span>
+                    <span class="agent-status online">运行中</span>
+                </div>
+                <div class="agent-capabilities">
+                    <span class="cap-tag">用例生成</span>
+                    <span class="cap-tag">回归测试</span>
+                    <span class="cap-tag">覆盖率分析</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="doc">
+                <div class="agent-icon">
+                    <svg viewBox="0 0 48 48"><path d="M12 8h18l8 8v24H12z" stroke="currentColor" fill="none" stroke-width="2"/><path d="M30 8v8h8" stroke="currentColor" stroke-width="1.5"/><path d="M18 24h12M18 30h12M18 36h8" stroke="currentColor" stroke-width="1.5"/></svg>
+                </div>
+                <h3>Doc Generator</h3>
+                <p>智能文档生成与维护</p>
+                <div class="agent-meta">
+                    <span class="agent-stat">日均 0.9M tokens</span>
+                    <span class="agent-status online">运行中</span>
+                </div>
+                <div class="agent-capabilities">
+                    <span class="cap-tag">API 文档</span>
+                    <span class="cap-tag">架构文档</span>
+                    <span class="cap-tag">变更日志</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="perf">
+                <div class="agent-icon">
+                    <svg viewBox="0 0 48 48"><polyline points="6,36 14,20 22,28 30,12 38,22 46,8" stroke="currentColor" fill="none" stroke-width="2.5"/><circle cx="30" cy="12" r="3" fill="currentColor"/><circle cx="46" cy="8" r="3" fill="currentColor"/></svg>
+                </div>
+                <h3>Performance Agent</h3>
+                <p>性能分析与优化建议</p>
+                <div class="agent-meta">
+                    <span class="agent-stat">日均 1.2M tokens</span>
+                    <span class="agent-status online">运行中</span>
+                </div>
+                <div class="agent-capabilities">
+                    <span class="cap-tag">性能剖析</span>
+                    <span class="cap-tag">瓶颈定位</span>
+                    <span class="cap-tag">优化方案</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="review">
+                <div class="agent-icon">
+                    <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" stroke="currentColor" fill="none" stroke-width="2"/><circle cx="24" cy="24" r="6" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M24 8v4M24 36v4M8 24h4M36 24h4" stroke="currentColor" stroke-width="1.5"/></svg>
+                </div>
+                <h3>Code Review Agent</h3>
+                <p>智能代码审查与反馈</p>
+                <div class="agent-meta">
+                    <span class="agent-stat">日均 1.6M tokens</span>
+                    <span class="agent-status online">运行中</span>
+                </div>
+                <div class="agent-capabilities">
+                    <span class="cap-tag">代码审查</span>
+                    <span class="cap-tag">规范检查</span>
+                    <span class="cap-tag">最佳实践</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="data">
+                <div class="agent-icon">
+                    <svg viewBox="0 0 48 48"><ellipse cx="24" cy="14" rx="14" ry="6" stroke="currentColor" fill="none" stroke-width="2"/><path d="M10 14v10c0 3.3 6.3 6 14 6s14-2.7 14-6V14" stroke="currentColor" stroke-width="2"/><path d="M10 24v10c0 3.3 6.3 6 14 6s14-2.7 14-6V24" stroke="currentColor" stroke-width="2"/></svg>
+                </div>
+                <h3>Data Pipeline Agent</h3>
+                <p>数据流处理与 ETL 编排</p>
+                <div class="agent-meta">
+                    <span class="agent-stat">日均 1.3M tokens</span>
+                    <span class="agent-status online">运行中</span>
+                </div>
+                <div class="agent-capabilities">
+                    <span class="cap-tag">数据清洗</span>
+                    <span class="cap-tag">ETL 编排</span>
+                    <span class="cap-tag">质量校验</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow Engine -->
+    <section class="section" id="workflows">
+        <div class="section-header">
+            <h2><span class="section-icon">&#9674;</span> 工作流引擎</h2>
+            <p class="section-desc">长链推理 + 多 Agent 协作，实现端到端自动化</p>
+        </div>
+        <div class="workflow-container">
+            <div class="workflow-card">
+                <div class="workflow-header">
+                    <div class="workflow-icon">&#9881;</div>
+                    <div>
+                        <h3>全链路代码重构工作流</h3>
+                        <p>扫描 &rarr; 分析 &rarr; 重构 &rarr; 测试 &rarr; 审查 &rarr; 部署</p>
+                    </div>
+                    <span class="workflow-status active">运行中</span>
+                </div>
+                <div class="workflow-pipeline">
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>代码扫描</span>
+                        <small>Refactor Agent</small>
+                    </div>
+                    <div class="pipeline-line completed"></div>
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>技术债分析</span>
+                        <small>Architect Agent</small>
+                    </div>
+                    <div class="pipeline-line completed"></div>
+                    <div class="pipeline-step active">
+                        <div class="step-dot"></div>
+                        <span>自动重构</span>
+                        <small>Refactor Agent</small>
+                    </div>
+                    <div class="pipeline-line"></div>
+                    <div class="pipeline-step">
+                        <div class="step-dot"></div>
+                        <span>测试验证</span>
+                        <small>Test Agent</small>
+                    </div>
+                    <div class="pipeline-line"></div>
+                    <div class="pipeline-step">
+                        <div class="step-dot"></div>
+                        <span>代码审查</span>
+                        <small>Review Agent</small>
+                    </div>
+                    <div class="pipeline-line"></div>
+                    <div class="pipeline-step">
+                        <div class="step-dot"></div>
+                        <span>安全扫描</span>
+                        <small>Security Agent</small>
+                    </div>
+                </div>
+                <div class="workflow-stats">
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">3,847</span>
+                        <span class="wf-stat-label">已处理文件</span>
+                    </div>
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">892</span>
+                        <span class="wf-stat-label">生成 PR</span>
+                    </div>
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">4.2M</span>
+                        <span class="wf-stat-label">Token 消耗</span>
+                    </div>
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">96.7%</span>
+                        <span class="wf-stat-label">通过率</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow-card">
+                <div class="workflow-header">
+                    <div class="workflow-icon">&#128737;</div>
+                    <div>
+                        <h3>安全合规自动化审计流</h3>
+                        <p>扫描 &rarr; 漏洞识别 &rarr; 威胁建模 &rarr; 修复建议 &rarr; 验证</p>
+                    </div>
+                    <span class="workflow-status active">运行中</span>
+                </div>
+                <div class="workflow-pipeline">
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>依赖扫描</span>
+                        <small>Security Agent</small>
+                    </div>
+                    <div class="pipeline-line completed"></div>
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>SAST 分析</span>
+                        <small>Security Agent</small>
+                    </div>
+                    <div class="pipeline-line completed"></div>
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>威胁建模</span>
+                        <small>Architect Agent</small>
+                    </div>
+                    <div class="pipeline-line completed"></div>
+                    <div class="pipeline-step active">
+                        <div class="step-dot"></div>
+                        <span>修复方案</span>
+                        <small>Refactor Agent</small>
+                    </div>
+                    <div class="pipeline-line"></div>
+                    <div class="pipeline-step">
+                        <div class="step-dot"></div>
+                        <span>回归验证</span>
+                        <small>Test Agent</small>
+                    </div>
+                </div>
+                <div class="workflow-stats">
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">156</span>
+                        <span class="wf-stat-label">发现漏洞</span>
+                    </div>
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">143</span>
+                        <span class="wf-stat-label">已修复</span>
+                    </div>
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">2.8M</span>
+                        <span class="wf-stat-label">Token 消耗</span>
+                    </div>
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">91.7%</span>
+                        <span class="wf-stat-label">修复率</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow-card">
+                <div class="workflow-header">
+                    <div class="workflow-icon">&#128202;</div>
+                    <div>
+                        <h3>智能性能优化工作流</h3>
+                        <p>监控 &rarr; 瓶颈定位 &rarr; 方案生成 &rarr; A/B 验证 &rarr; 上线</p>
+                    </div>
+                    <span class="workflow-status scheduled">定时执行</span>
+                </div>
+                <div class="workflow-pipeline">
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>指标采集</span>
+                        <small>Data Agent</small>
+                    </div>
+                    <div class="pipeline-line completed"></div>
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>瓶颈分析</span>
+                        <small>Performance Agent</small>
+                    </div>
+                    <div class="pipeline-line completed"></div>
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>优化方案</span>
+                        <small>Architect Agent</small>
+                    </div>
+                    <div class="pipeline-line completed"></div>
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>代码实现</span>
+                        <small>Refactor Agent</small>
+                    </div>
+                    <div class="pipeline-line completed"></div>
+                    <div class="pipeline-step completed">
+                        <div class="step-dot"></div>
+                        <span>验证上线</span>
+                        <small>Test Agent</small>
+                    </div>
+                </div>
+                <div class="workflow-stats">
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">67</span>
+                        <span class="wf-stat-label">优化项</span>
+                    </div>
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">43%</span>
+                        <span class="wf-stat-label">平均提升</span>
+                    </div>
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">1.9M</span>
+                        <span class="wf-stat-label">Token 消耗</span>
+                    </div>
+                    <div class="wf-stat">
+                        <span class="wf-stat-val">100%</span>
+                        <span class="wf-stat-label">成功率</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analytics Section -->
+    <section class="section" id="analytics">
+        <div class="section-header">
+            <h2><span class="section-icon">&#9678;</span> 深度数据分析</h2>
+        </div>
+        <div class="analytics-grid">
+            <div class="chart-card large">
+                <div class="chart-header">
+                    <h3>多 Agent 协作效率矩阵</h3>
+                    <span class="chart-badge">协作热力图</span>
+                </div>
+                <div id="collabHeatmap" style="height: 360px;"></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>任务完成质量趋势</h3>
+                    <span class="chart-badge">周维度</span>
+                </div>
+                <div id="qualityTrend" style="height: 360px;"></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>Token 效率指标</h3>
+                    <span class="chart-badge">ROI 分析</span>
+                </div>
+                <div class="efficiency-metrics">
+                    <div class="eff-metric">
+                        <div class="eff-ring" data-value="94">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="#1e293b" stroke-width="8"/>
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="url(#effGrad)" stroke-width="8"
+                                    stroke-dasharray="248" stroke-dashoffset="15" stroke-linecap="round"
+                                    transform="rotate(-90 50 50)"/>
+                                <defs>
+                                    <linearGradient id="effGrad">
+                                        <stop offset="0%" stop-color="#6366f1"/>
+                                        <stop offset="100%" stop-color="#06b6d4"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="eff-val">94%</span>
+                        </div>
+                        <span class="eff-label">代码质量提升</span>
+                    </div>
+                    <div class="eff-metric">
+                        <div class="eff-ring" data-value="87">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="#1e293b" stroke-width="8"/>
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="url(#effGrad2)" stroke-width="8"
+                                    stroke-dasharray="248" stroke-dashoffset="32" stroke-linecap="round"
+                                    transform="rotate(-90 50 50)"/>
+                                <defs>
+                                    <linearGradient id="effGrad2">
+                                        <stop offset="0%" stop-color="#f59e0b"/>
+                                        <stop offset="100%" stop-color="#ef4444"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="eff-val">87%</span>
+                        </div>
+                        <span class="eff-label">研发效率提升</span>
+                    </div>
+                    <div class="eff-metric">
+                        <div class="eff-ring" data-value="76">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="#1e293b" stroke-width="8"/>
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="url(#effGrad3)" stroke-width="8"
+                                    stroke-dasharray="248" stroke-dashoffset="59" stroke-linecap="round"
+                                    transform="rotate(-90 50 50)"/>
+                                <defs>
+                                    <linearGradient id="effGrad3">
+                                        <stop offset="0%" stop-color="#10b981"/>
+                                        <stop offset="100%" stop-color="#06b6d4"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="eff-val">76%</span>
+                        </div>
+                        <span class="eff-label">人工成本节约</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Section -->
+    <section class="section" id="architecture">
+        <div class="section-header">
+            <h2><span class="section-icon">&#9673;</span> 系统架构</h2>
+            <p class="section-desc">基于事件驱动的多智能体协同架构</p>
+        </div>
+        <div class="arch-container">
+            <div class="arch-diagram">
+                <div class="arch-layer layer-top">
+                    <div class="arch-node gateway">
+                        <div class="node-icon">&#128268;</div>
+                        <span>API Gateway</span>
+                        <small>请求路由 / 负载均衡 / 限流</small>
+                    </div>
+                </div>
+                <div class="arch-connector vertical"></div>
+                <div class="arch-layer layer-middle">
+                    <div class="arch-node orchestrator">
+                        <div class="node-icon">&#9881;</div>
+                        <span>Orchestrator</span>
+                        <small>任务分解 / Agent 调度 / 状态管理</small>
+                    </div>
+                </div>
+                <div class="arch-connector vertical"></div>
+                <div class="arch-layer layer-agents">
+                    <div class="arch-node agent">
+                        <div class="node-icon">&#129302;</div>
+                        <span>推理 Agent</span>
+                        <small>长链推理 / Chain-of-Thought</small>
+                    </div>
+                    <div class="arch-node agent">
+                        <div class="node-icon">&#128295;</div>
+                        <span>执行 Agent</span>
+                        <small>代码生成 / 文件操作</small>
+                    </div>
+                    <div class="arch-node agent">
+                        <div class="node-icon">&#128269;</div>
+                        <span>分析 Agent</span>
+                        <small>数据处理 / 模式识别</small>
+                    </div>
+                    <div class="arch-node agent">
+                        <div class="node-icon">&#128737;</div>
+                        <span>验证 Agent</span>
+                        <small>测试执行 / 结果校验</small>
+                    </div>
+                </div>
+                <div class="arch-connector vertical"></div>
+                <div class="arch-layer layer-bottom">
+                    <div class="arch-node infra">
+                        <div class="node-icon">&#128451;</div>
+                        <span>向量数据库</span>
+                        <small>知识检索 / 上下文管理</small>
+                    </div>
+                    <div class="arch-node infra">
+                        <div class="node-icon">&#128202;</div>
+                        <span>监控系统</span>
+                        <small>Token 计量 / 性能监控</small>
+                    </div>
+                    <div class="arch-node infra">
+                        <div class="node-icon">&#128274;</div>
+                        <span>安全中心</span>
+                        <small>权限控制 / 审计日志</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Token Usage Summary -->
+    <section class="section token-summary">
+        <div class="summary-card">
+            <div class="summary-left">
+                <h2>Token 消耗总览</h2>
+                <p>平台运行 128 天，累计消耗超过 12 亿 Tokens</p>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="summary-num">1,247,856,329</span>
+                        <span class="summary-label">累计 Token 消耗</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-num">12,847,632</span>
+                        <span class="summary-label">日均 Token 消耗</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-num">23,456</span>
+                        <span class="summary-label">累计完成任务数</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-num">50+</span>
+                        <span class="summary-label">服务研发人员</span>
+                    </div>
+                </div>
+            </div>
+            <div class="summary-right">
+                <div class="token-breakdown">
+                    <h3>Token 消耗分布</h3>
+                    <div class="breakdown-item">
+                        <span class="bk-name">代码重构</span>
+                        <div class="bk-bar"><div class="bk-fill" style="width: 28%"></div></div>
+                        <span class="bk-pct">28%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="bk-name">安全审计</span>
+                        <div class="bk-bar"><div class="bk-fill" style="width: 22%"></div></div>
+                        <span class="bk-pct">22%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="bk-name">测试编排</span>
+                        <div class="bk-bar"><div class="bk-fill" style="width: 18%"></div></div>
+                        <span class="bk-pct">18%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="bk-name">代码审查</span>
+                        <div class="bk-bar"><div class="bk-fill" style="width: 15%"></div></div>
+                        <span class="bk-pct">15%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="bk-name">文档生成</span>
+                        <div class="bk-bar"><div class="bk-fill" style="width: 9%"></div></div>
+                        <span class="bk-pct">9%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="bk-name">其他</span>
+                        <div class="bk-bar"><div class="bk-fill" style="width: 8%"></div></div>
+                        <span class="bk-pct">8%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <span class="brand-text">NexusAI<span class="brand-dot">.</span></span>
+                <p>多智能体协同研发平台</p>
+            </div>
+            <div class="footer-stats">
+                <span>Platform v3.2</span>
+                <span>|</span>
+                <span>运行天数: 128</span>
+                <span>|</span>
+                <span>累计 Token: 1,247,856,329</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
